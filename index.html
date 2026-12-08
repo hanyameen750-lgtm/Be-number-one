@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>الدحيحة</title>
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f6f8fc;--ink:#14213d;--mut:#5b6679;--line:#d5dff0;--card:#fff;--hi:#ffd84d;--ac:#2347d6;--ok:#168a4a;--bad:#c0392b}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1525;--ink:#eef2fb;--mut:#9aa7bf;--line:#26324b;--card:#172036;--ac:#86a0ff;--ok:#4cd08a;--bad:#ff7b6b}}
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:560px;padding:12px 12px 80px;font-family:Tajawal,sans-serif;background:var(--bg);color:var(--ink);background-image:linear-gradient(var(--line) 1px,transparent 1px);background-size:100% 30px}
+h1,h2{font-family:Lalezar,Tajawal,sans-serif;font-weight:400;margin:0}
+h1{font-size:30px}h2{font-size:21px;margin:14px 0 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin:8px 0}
+input,button,select{font:inherit;color:inherit}
+input{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);margin:4px 0}
+.row{display:flex;gap:6px}.row>*{flex:1;min-width:0}
+button{padding:10px 14px;border:0;border-radius:8px;background:var(--ac);color:#fff;font-weight:700;cursor:pointer}
+button.g{background:transparent;color:var(--ac);border:1px solid var(--ac)}
+button.s{padding:6px 10px;font-size:14px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--hi)}
+.tabs{position:fixed;bottom:0;right:0;left:0;display:flex;background:var(--card);border-top:1px solid var(--line);max-width:560px;margin:auto}
+.tabs button{flex:1;background:none;color:var(--mut);border-radius:0;padding:14px 4px}
+.tabs button.on{color:var(--ac);box-shadow:inset 0 3px var(--hi)}
+.mut{color:var(--mut);font-size:14px}.ok{color:var(--ok)}
+.it{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px dashed var(--line)}
+.it:last-child{border:0}
+#cd{font-family:Lalezar,sans-serif;font-size:34px;line-height:1.2}
+.crown{background:var(--hi);color:#14213d;border-radius:10px;padding:14px;text-align:center}
+.crown b{font-family:Lalezar,sans-serif;font-size:30px;font-weight:400;display:block}
+#toast{position:fixed;top:10px;right:10px;left:10px;max-width:540px;margin:auto;background:var(--ink);color:var(--bg);padding:12px;border-radius:10px;display:none;z-index:9}
+#ov{position:fixed;inset:0;background:rgba(0,0,0,.8);overflow:auto;padding:14px;display:none;z-index:8}
+#ov img{width:100%;border-radius:8px;margin:6px 0}
+.tag{background:var(--hi);color:#14213d;border-radius:6px;padding:1px 7px;font-size:13px}
+.hide{display:none}
+</style>
+</head>
+<body>
+<div id="toast"></div>
+<div id="ov" onclick="this.style.display='none'"></div>
+
+<div id="login">
+  <h1>الدحيحة 📚</h1>
+  <p class="mut">اكتب اسمك وكود الجروب. كل الأصحاب لازم يكتبوا نفس الكود.</p>
+  <div class="card">
+    <input id="nm" placeholder="اسمك" autocomplete="off">
+    <input id="gc" placeholder="كود الجروب (مثلا: دحيحة-2026)" autocomplete="off">
+    <button style="width:100%;margin-top:6px" onclick="enter()">دخول</button>
+  </div>
+</div>
+
+<div id="app" class="hide">
+  <div class="row" style="align-items:center"><h1 id="hi" style="flex:2"></h1><button class="g s" onclick="notif()">🔔 فعّل الإشعارات</button></div>
+  <div class="card"><div class="mut">الميعاد الجاي</div><div id="cd">—</div><div id="cdt" class="mut"></div></div>
+
+  <section id="t-group">
+    <h2>مواعيد الجروب</h2>
+    <div class="card">
+      <input id="st" placeholder="اسم الجلسة (مثلا: مراجعة فيزياء)">
+      <div class="row"><input id="sd" type="datetime-local"><input id="sm" type="number" placeholder="دقيقة" value="60"></div>
+      <button style="width:100%" onclick="addSession()">اقترح ميعاد للجروب</button>
+    </div>
+    <div id="ses"></div>
+    <h2>مين عمل جدوله؟</h2>
+    <div class="card" id="mem"></div>
+  </section>
+
+  <section id="t-me" class="hide">
+    <h2>جدولي أنا</h2>
+    <div class="card">
+      <input id="tt" placeholder="هتذاكر إيه؟">
+      <div class="row"><input id="td" type="datetime-local"><input id="tm" type="number" placeholder="دقيقة" value="45"></div>
+      <button style="width:100%" onclick="addTask()">ضيف لجدولي</button>
+    </div>
+    <div id="tks"></div>
+  </section>
+
+  <section id="t-gr" class="hide">
+    <h2>درجات الامتحانات</h2>
+    <div class="card">
+      <input id="gs" placeholder="المادة">
+      <div class="row"><input id="gsc" type="number" placeholder="درجتك"><input id="gmx" type="number" placeholder="من كام"></div>
+      <input id="gf" type="file" accept="image/*">
+      <button style="width:100%" onclick="addGrade()">احفظ الدرجة والصورة</button>
+      <p class="mut">الدرجة بعد الحفظ مبتتعدلش ومبتتمسحش، لا منك ولا من حد.</p>
+    </div>
+    <div id="grs"></div>
+  </section>
+
+  <section id="t-bd" class="hide">
+    <h2>دحيح الأسبوع 👑</h2>
+    <div class="card">
+      <label><input type="checkbox" id="sh" style="width:auto" onchange="share(this.checked)"> خلي الجروب يشوف جدولي ودرجاتي</label>
+      <p class="mut">لو مقفولة: بياناتك خاصة بيك لوحدك، ومش داخل في الترتيب.</p>
+    </div>
+    <div id="bd"></div>
+    <button class="g" style="width:100%" onclick="board()">حدّث الترتيب</button>
+    <p class="mut">النقط = ١٠ لكل ساعة مذاكرة خلصتها الأسبوع ده + متوسط درجاتك (من ١٠٠). الأسبوع بيبدأ السبت.</p>
+  </section>
+</div>
+
+<nav class="tabs hide" id="nav">
+  <button class="on" data-t="group">الجروب</button><button data-t="me">جدولي</button><button data-t="gr">الدرجات</button><button data-t="bd">👑</button>
+</nav>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+firebase.initializeApp({
+  apiKey:"AIzaSyD3J_7h2AI2XYFbOigcXYkqu3gVtCkTI9A",
+  authDomain:"the-goal-is-to-excel.firebaseapp.com",
+  projectId:"the-goal-is-to-excel",
+  storageBucket:"the-goal-is-to-excel.firebasestorage.app",
+  messagingSenderId:"1034274842919",
+  appId:"1:1034274842919:web:fc7804412de660a648a102"
+});
+const auth=firebase.auth(),db=firebase.firestore(),TS=firebase.firestore.FieldValue.serverTimestamp;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=ms=>new Date(ms).toLocaleString('ar-EG',{weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
+let U,G,P,NAME,members={},sessions=[],checks=[],tasks=[],grades=[];
+const notified=new Set();
+
+function msg(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(msg.t);msg.t=setTimeout(()=>e.style.display='none',4000)}
+const saved=JSON.parse(localStorage.getItem('dz')||'null');
+if(saved){$('#nm').value=saved.NAME;$('#gc').value=saved.G}
+
+async function enter(){
+  NAME=$('#nm').value.trim();G=$('#gc').value.trim().toLowerCase().replace(/[\s\/]+/g,'-');
+  if(!NAME||G.length<4)return msg('اكتب اسمك وكود جروب (٤ حروف على الأقل)');
+  try{
+    U=(await auth.signInAnonymously()).user.uid;P='groups/'+G;
+    const r=db.doc(`${P}/members/${U}`),s=await r.get();
+    s.exists?await r.update({name:NAME}):await r.set({name:NAME,shared:false,hasPlan:false});
+    localStorage.setItem('dz',JSON.stringify({NAME,G}));start();
+  }catch(e){msg('مشكلة في الدخول: '+e.message)}
+}
+
+function start(){
+  $('#login').classList.add('hide');$('#app').classList.remove('hide');$('#nav').classList.remove('hide');
+  $('#hi').textContent='أهلا '+NAME;
+  db.collection(P+'/members').onSnapshot(s=>{members={};s.forEach(d=>members[d.id]=d.data());$('#sh').checked=!!members[U]?.shared;rMem();rSes()});
+  db.collection(P+'/sessions').orderBy('start').onSnapshot(s=>{sessions=s.docs.map(d=>({id:d.id,...d.data()}));rSes()});
+  db.collection(P+'/checkins').onSnapshot(s=>{checks=s.docs.map(d=>d.data());rSes()});
+  db.collection(`${P}/members/${U}/tasks`).orderBy('start').onSnapshot(s=>{tasks=s.docs.map(d=>({id:d.id,...d.data()}));rTasks()});
+  db.collection(`${P}/members/${U}/grades`).orderBy('at','desc').onSnapshot(s=>{grades=s.docs.map(d=>({id:d.id,...d.data()}));rGrades()});
+  setInterval(tick,1000);
+}
+
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x==b));
+  ['group','me','gr','bd'].forEach(t=>$('#t-'+t).classList.toggle('hide',t!=b.dataset.t));
+  if(b.dataset.t=='bd')board();
+});
+
+/* ---------- جلسات الجروب ---------- */
+function addSession(){
+  const t=$('#st').value.trim(),d=new Date($('#sd').value).getTime(),m=+$('#sm').value||60;
+  if(!t||!d)return msg('اكتب الاسم والميعاد');
+  db.collection(P+'/sessions').add({title:t,start:d,min:m,by:U,byName:NAME}).then(()=>{$('#st').value=''}).catch(e=>msg(e.message));
+}
+function rSes(){
+  const now=Date.now();
+  $('#ses').innerHTML=sessions.filter(s=>s.start+s.min*6e4>now-864e5).map(s=>{
+    const who=checks.filter(c=>c.sid==s.id),me=who.some(c=>c.uid==U);
+    return `<div class="card"><b>${esc(s.title)}</b> <span class="mut">من ${esc(s.byName)}</span>
+    <div class="mut">${fmt(s.start)} · ${s.min} دقيقة</div>
+    <div>${who.map(c=>'✅ '+esc(c.name)).join(' ، ')||'<span class="mut">لسه محدش خلّص</span>'}</div>
+    <div class="row" style="margin-top:6px">
+    ${me?'<button class="s" disabled>✅ خلصت</button>':`<button class="s" onclick="checkin('${s.id}')">خلصت جلستي ✅</button>`}
+    <button class="g s" onclick="cal('${esc(s.title)}',${s.start},${s.min})">📅 ضيف للتقويم</button>
+    ${s.by==U?`<button class="g s" onclick="delSes('${s.id}')">مسح</button>`:''}</div></div>`}).join('')||'<p class="mut">مفيش مواعيد لسه. اقترح أول ميعاد.</p>';
+}
+function checkin(sid){db.doc(`${P}/checkins/${sid}_${U}`).set({sid,uid:U,name:NAME,at:TS()}).catch(()=>msg('لسه ميعاد الجلسة ما جاش'))}
+function delSes(id){if(confirm('تمسح الميعاد؟'))db.doc(`${P}/sessions/${id}`).delete().catch(e=>msg(e.message))}
+function rMem(){
+  $('#mem').innerHTML=Object.entries(members).map(([i,m])=>`<div class="it"><span>${esc(m.name)}${i==U?' (أنت)':''}</span><span>${m.hasPlan?'<span class="ok">✅ عمل جدوله</span>':'<span class="mut">لسه</span>'} ${m.shared?'👁':'🔒'}</span></div>`).join('');
+}
+
+/* ---------- جدولي ---------- */
+function addTask(){
+  const t=$('#tt').value.trim(),d=new Date($('#td').value).getTime(),m=+$('#tm').value||45;
+  if(!t||!d)return msg('اكتب المادة والميعاد');
+  const c=db.collection(`${P}/members/${U}/tasks`);
+  c.add({title:t,start:d,min:m,done:false}).then(()=>{$('#tt').value='';db.doc(`${P}/members/${U}`).update({hasPlan:true})}).catch(e=>msg(e.message));
+}
+function rTasks(){
+  $('#tks').innerHTML=tasks.map(t=>`<div class="card"><div class="it" style="border:0"><div><b>${esc(t.title)}</b><div class="mut">${fmt(t.start)} · ${t.min} دقيقة</div></div>
+  <div>${t.done?'<span class="ok">✅ خلصت</span>':`<button class="s" onclick="doneTask('${t.id}')">خلصت</button> <button class="g s" onclick="cal('${esc(t.title)}',${t.start},${t.min})">📅</button> <button class="g s" onclick="delTask('${t.id}')">🗑</button>`}</div></div></div>`).join('')||'<p class="mut">جدولك فاضي.</p>';
+}
+function doneTask(id){db.doc(`${P}/members/${U}/tasks/${id}`).update({done:true,doneAt:TS()}).catch(()=>msg('لسه ميعادها ما جاش، مينفعش تعلّم عليها خلصت'))}
+function delTask(id){db.doc(`${P}/members/${U}/tasks/${id}`).delete().catch(()=>msg('مينفعش تمسح مهمة خلصت'))}
+
+/* ---------- الدرجات ---------- */
+function shrink(f){return new Promise((ok,no)=>{const i=new Image();i.onload=()=>{const w=Math.min(900,i.width),c=document.createElement('canvas');c.width=w;c.height=i.height*w/i.width;c.getContext('2d').drawImage(i,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',.6))};i.onerror=no;i.src=URL.createObjectURL(f)})}
+async function addGrade(){
+  const f=$('#gf').files[0],s=$('#gs').value.trim(),sc=+$('#gsc').value,mx=+$('#gmx').value;
+  if(!f||!s||!(sc>=0)||!(mx>0)||sc>mx)return msg('كمّل المادة والدرجة وصورة الورقة');
+  if(!confirm('بعد الحفظ مش هتقدر تعدّل أو تمسح. تكمل؟'))return;
+  try{await db.collection(`${P}/members/${U}/grades`).add({subject:s,score:sc,max:mx,img:await shrink(f),at:TS()});['#gs','#gsc','#gmx','#gf'].forEach(x=>$(x).value='');msg('اتحفظت ✅')}catch(e){msg('مشكلة: '+e.message)}
+}
+function rGrades(){
+  $('#grs').innerHTML=grades.map(g=>`<div class="card"><b>${esc(g.subject)}</b> ${g.score}/${g.max} <span class="tag">${Math.round(g.score/g.max*100)}%</span>
+  <img src="${g.img}" alt="" style="width:100%;border-radius:8px;margin-top:6px"></div>`).join('');
+}
+
+/* ---------- دحيح الأسبوع ---------- */
+function weekStart(){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+1)%7));return d}
+function share(v){db.doc(`${P}/members/${U}`).update({shared:v}).then(()=>msg(v?'الجروب بقى يشوف بياناتك 👁':'بياناتك بقت خاصة 🔒'))}
+async function board(){
+  $('#bd').innerHTML='<p class="mut">بحسب…</p>';
+  const ws=firebase.firestore.Timestamp.fromDate(weekStart());
+  const ids=Object.keys(members).filter(i=>i==U||members[i].shared);
+  const rows=await Promise.all(ids.map(async i=>{
+    const b=`${P}/members/${i}`;
+    const [t,g]=await Promise.all([db.collection(b+'/tasks').where('doneAt','>=',ws).get(),db.collection(b+'/grades').where('at','>=',ws).get()]);
+    let m=0,a=0;t.forEach(d=>m+=d.data().min||0);g.forEach(d=>a+=d.data().score/d.data().max*100);
+    const avg=g.size?a/g.size:0;return{i,name:members[i].name,h:m/60,avg,score:m/60*10+avg}
+  }));
+  rows.sort((x,y)=>y.score-x.score);
+  const w=rows[0];
+  $('#bd').innerHTML=(w&&w.score>0?`<div class="crown">👑<b>${esc(w.name)}</b>دحيح الأسبوع · ${w.score.toFixed(0)} نقطة</div>`:'<p class="mut">لسه محدش خلّص حاجة الأسبوع ده.</p>')+
+   rows.map((r,k)=>`<div class="card it"><span>${k+1}. ${esc(r.name)}<div class="mut">${r.h.toFixed(1)} ساعة · متوسط ${r.avg.toFixed(0)}%</div></span><span>${r.score.toFixed(0)} <button class="g s" onclick="showG('${r.i}')">درجاته</button></span></div>`).join('');
+}
+async function showG(i){
+  try{const s=await db.collection(`${P}/members/${i}/grades`).orderBy('at','desc').get();
+  $('#ov').innerHTML=`<h2 style="color:#fff">درجات ${esc(members[i].name)}</h2>`+(s.docs.map(d=>{const g=d.data();return `<div style="color:#fff">${esc(g.subject)} ${g.score}/${g.max}<img src="${g.img}" alt=""></div>`}).join('')||'<p style="color:#fff">مفيش درجات.</p>');
+  $('#ov').style.display='block'}catch(e){msg('مش مسموح تشوف دي')}
+}
+
+/* ---------- العدّاد والإشعارات ---------- */
+function notif(){if(!('Notification' in window))return msg('المتصفح ده مش بيدعم الإشعارات');Notification.requestPermission().then(p=>msg(p=='granted'?'الإشعارات شغالة طول ما الصفحة مفتوحة':'الإشعارات مرفوضة'))}
+function ping(k,t){if(notified.has(k))return;notified.add(k);msg('🔔 '+t);try{if(Notification.permission=='granted')new Notification('الدحيحة',{body:t})}catch(e){}}
+function tick(){
+  const now=Date.now(),all=[...sessions.map(s=>({k:'s'+s.id,t:s.title,s:s.start,n:'جلسة الجروب'})),...tasks.filter(t=>!t.done).map(t=>({k:'t'+t.id,t:t.title,s:t.start,n:'جدولك'}))];
+  all.forEach(a=>{const d=a.s-now;if(d<=6e5&&d>6e5-3e4)ping(a.k+'a',`${a.t} (${a.n}) بعد ١٠ دقايق`);if(d<=0&&d>-6e4)ping(a.k+'b',`جه ميعاد: ${a.t}`)});
+  const nx=all.filter(a=>a.s>now).sort((a,b)=>a.s-b.s)[0];
+  if(!nx){$('#cd').textContent='—';$('#cdt').textContent='';return}
+  let d=Math.floor((nx.s-now)/1e3);const h=Math.floor(d/3600),m=Math.floor(d%3600/60),s=d%60,p=n=>String(n).padStart(2,'0');
+  $('#cd').textContent=`${p(h)}:${p(m)}:${p(s)}`;$('#cdt').textContent=nx.t+' · '+nx.n;
+}
+function cal(title,start,min){
+  const z=ms=>new Date(ms).toISOString().replace(/[-:]|\.\d{3}/g,'');
+  const t=`BEGIN:VCALENDAR\nVERSION:2.0\nBEGIN:VEVENT\nUID:${start}@dz\nDTSTAMP:${z(Date.now())}\nDTSTART:${z(start)}\nDTEND:${z(start+min*6e4)}\nSUMMARY:${title}\nBEGIN:VALARM\nTRIGGER:-PT10M\nACTION:DISPLAY\nDESCRIPTION:${title}\nEND:VALARM\nEND:VEVENT\nEND:VCALENDAR`;
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/calendar'}));a.download='study.ics';a.click();
+}
+</script>
+</body>
+</html>
